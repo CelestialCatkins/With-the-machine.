@@ -39,6 +39,7 @@
   --color-bg: var(--gray-50);
   --color-surface: var(--gray-0);
   --color-surface-2: var(--gray-100);
+  --color-surface-3: var(--gray-200);   /* 仅用于分段控件悬停槽 */
   --color-border: var(--gray-200);            /* 装饰性 1px 分隔，不承载表意 */
   --color-border-strong: var(--gray-300);     /* 装饰性分组线 */
   --color-border-control: #8A9099;            /* 控件边界：3.22:1（白）/ 3.03:1（底） */
@@ -142,6 +143,7 @@
   --color-bg: #121212;
   --color-surface: #1A1B1E;
   --color-surface-2: #24262A;
+  --color-surface-3: #2E3035;
   --color-border: #2E3238;            /* 装饰性 */
   --color-border-strong: #3B4048;     /* 装饰性 */
   --color-border-control: #6A7178;    /* 3.48:1（表面）/ 3.79:1（底） */

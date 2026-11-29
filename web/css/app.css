@@ -79,7 +79,9 @@ svg { display: block; }
   transition: transform var(--dur-base) var(--ease-standard);
 }
 .scroll-area {
-  flex: 1 1 auto; overflow-y: auto; overflow-x: hidden;
+  /* min-height:0 是关键：flex 子项默认 min-height:auto，会被内容撑开，
+     导致 .app-shell 超过一屏、滚动区自身永不溢出，底部内容滚不到 */
+  flex: 1 1 auto; min-height: 0; overflow-y: auto; overflow-x: hidden;
   -webkit-overflow-scrolling: touch; overscroll-behavior: contain;
   padding: 0 var(--space-gutter) max(var(--space-16), var(--ime-bottom));
   scroll-padding-bottom: max(var(--space-16), var(--ime-bottom));
@@ -246,14 +248,33 @@ svg { display: block; }
 .switch-row input:disabled + .switch { opacity: .55; }
 
 /* segmented：互斥，默认选中 */
-.segmented { display: flex; gap: var(--tap-gap); flex-wrap: wrap; }
-.segmented__item {
-  flex: 1 1 auto; min-height: var(--touch); padding: var(--space-2) var(--space-3);
-  border: var(--border-control); border-radius: var(--control-radius);
-  font-size: var(--text-sm); text-align: center; color: var(--color-text-2);
+.segmented {
+  display: grid; gap: 2px; padding: 2px;
+  background: var(--color-surface-2); border: var(--border-1);
+  border-radius: var(--control-radius);
 }
-.segmented__item:hover { background: var(--color-surface-2); }
-.segmented__item[aria-checked="true"] { border-color: var(--color-primary); background: var(--color-primary-soft); color: var(--color-text); font-weight: var(--weight-medium); }
+.segmented__item {
+  display: inline-flex; align-items: center; justify-content: center; gap: var(--space-1);
+  min-height: 40px; padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-sm);
+  font-size: var(--text-sm); text-align: center; color: var(--color-text-2);
+  -webkit-tap-highlight-color: transparent; touch-action: manipulation;
+  transition: background var(--dur-fast) var(--ease-standard),
+              color var(--dur-fast) var(--ease-standard),
+              transform var(--dur-press) var(--ease-standard);
+}
+.segmented__item:hover:not([aria-checked="true"]) { background: var(--color-surface-3); color: var(--color-text); }
+.segmented__item:active:not([aria-checked="true"]) { transform: scale(.97); }
+.segmented__item[aria-checked="true"] {
+  background: var(--color-surface); color: var(--color-primary);
+  font-weight: var(--weight-strong); box-shadow: var(--shadow-1);
+}
+.segmented__item .icon { width: var(--icon-16); height: var(--icon-16); }
+.segmented__item:focus-visible { outline: var(--focus-ring) solid var(--color-focus); outline-offset: -2px; }
+/* 参与器内：说明文字提到 text-2，与模式区拉开一档间距 */
+.pad__intro { color: var(--color-text-2); }
+.segmented--pad { margin-top: var(--space-1); }
+.segmented--pad + .pad__intro { margin-top: var(--space-3); }
 
 .slider { width: 100%; accent-color: var(--color-primary); min-height: var(--touch); }
 .chip {
@@ -274,22 +295,66 @@ svg { display: block; }
   background: var(--color-surface-2); position: relative; overflow: hidden;
   touch-action: none; user-select: none;
 }
-/* 蓄力环：只动 transform/opacity */
+/* 蓄力环：只动 transform/opacity。环身用两层背景做微渐变 + 极淡外发光，
+   避免纯灰线框的单薄感；发光在按住时增强，形成蓄力暗示 */
 .ring {
-  width: 96px; height: 96px; border-radius: 50%; position: relative;
+  width: 104px; height: 104px; border-radius: 50%; position: relative;
   display: grid; place-items: center; cursor: pointer;
   border: 2px solid var(--color-border-control);
+  background:
+    radial-gradient(circle at 50% 38%, var(--color-primary-soft), transparent 70%),
+    var(--color-surface);
+  box-shadow: 0 0 0 0 var(--ring-glow, transparent);
+  transition: transform var(--dur-fast) var(--ease-standard),
+              box-shadow var(--dur-base) var(--ease-standard),
+              border-color var(--dur-base) var(--ease-standard);
+  -webkit-tap-highlight-color: transparent; touch-action: none;
 }
+.ring::after {
+  /* 呼吸灯：未按住时的缓慢明暗，提示这是可交互的蓄力件 */
+  content: ''; position: absolute; inset: -6px; border-radius: 50%;
+  border: 1px solid var(--color-primary-soft); pointer-events: none;
+  animation: ring-breathe 2.4s var(--ease-standard) infinite;
+}
+@keyframes ring-breathe { 0%, 100% { opacity: .35; transform: scale(.97); } 50% { opacity: .9; transform: scale(1.03); } }
 .ring__fill {
   position: absolute; inset: -2px; border-radius: 50%;
   background: conic-gradient(var(--color-primary) 0turn, transparent 0turn);
   -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 8px), rgb(0 0 0) calc(100% - 7px));
   mask: radial-gradient(farthest-side, transparent calc(100% - 8px), rgb(0 0 0) calc(100% - 7px));
-  transform: rotate(0deg);
+  transform: rotate(-90deg);
 }
-.ring__label { font-size: var(--text-sm); color: var(--color-text-2); text-align: center; line-height: var(--lh-sm); }
-.ring.is-holding { transform: scale(.97); }
-.ring.is-ready { border-color: var(--color-primary); }
+.ring__label {
+  position: relative; z-index: 1;
+  font-size: var(--text-sm); color: var(--color-text-2); text-align: center; line-height: var(--lh-sm);
+  transition: color var(--dur-fast) var(--ease-standard), transform var(--dur-fast) var(--ease-standard);
+}
+.ring.is-holding { transform: scale(.94); border-color: var(--color-primary); }
+.ring.is-holding .ring__label { color: var(--color-primary); transform: scale(1.04); }
+.ring.is-ready { border-color: var(--color-primary); box-shadow: 0 0 0 6px var(--color-primary-soft); }
+.ring.is-ready .ring__label { color: var(--color-primary); font-weight: var(--weight-medium); }
+/* 松手瞬间的波纹：由 JS 插入 .ring__ripple，动画结束自删 */
+.ring__ripple {
+  position: absolute; inset: -2px; border-radius: 50%;
+  border: 2px solid var(--color-primary); pointer-events: none;
+  animation: ring-ripple 480ms var(--ease-standard) forwards;
+}
+@keyframes ring-ripple {
+  from { transform: scale(.9); opacity: .75; }
+  to   { transform: scale(1.9); opacity: 0; }
+}
+/* 松手后界面瞬间高亮，接住「记下了」的那一刻 */
+.pad__stage.is-flash { animation: stage-flash 320ms var(--ease-standard); }
+@keyframes stage-flash {
+  0% { background: var(--color-primary-soft); }
+  100% { background: var(--color-surface-2); }
+}
+/* 进度条与按住联动：按住时底轨微亮，填充走 fast 时长，跟手 */
+.pad__meter.is-live { background: var(--color-primary-soft); }
+.pad__meter.is-live > i { transition-duration: var(--dur-fast); }
+/* 统计数字变化：平滑跳变 + 短暂强调 */
+.stat-num { transition: color var(--dur-fast) var(--ease-standard); }
+.stat-num.is-bump { color: var(--color-primary); transform: translateY(-1px); }
 .tap-dots { display: flex; gap: var(--space-3); }
 .tap-dots__dot {
   width: 16px; height: 16px; border-radius: 50%;
@@ -305,11 +370,23 @@ svg { display: block; }
   transition: transform var(--dur-fast) var(--ease-standard);
 }
 .pad__stats {
-  margin-top: var(--space-3); display: flex; align-items: center; gap: var(--space-3);
-  font-size: var(--text-xs); color: var(--color-text-3); flex-wrap: wrap;
+  margin-top: var(--space-4); display: flex; align-items: center; gap: var(--space-2) var(--space-4);
+  font-size: var(--text-sm); color: var(--color-text-2); flex-wrap: wrap;
+  padding-top: var(--space-3); border-top: var(--border-1);
 }
-.pad__stats strong { color: var(--color-text); font-weight: var(--weight-strong); }
-.pad__note { font-size: var(--text-xs); color: var(--color-text-3); line-height: var(--lh-xs); margin-top: var(--space-2); }
+.pad__stats span { display: inline-flex; align-items: baseline; gap: 4px; }
+/* 关键数据提到 text 色 + 加粗 + 大一号，参与度一眼可见 */
+.pad__stats strong {
+  color: var(--color-text); font-weight: var(--weight-strong);
+  font-size: var(--text-base); font-variant-numeric: tabular-nums;
+  display: inline-block; transition: transform var(--dur-fast) var(--ease-standard);
+}
+.pad__note { font-size: var(--text-xs); color: var(--color-text-2); line-height: var(--lh-sm); margin-top: var(--space-2); }
+/* 重置本次参与：低频且不可逆，降为低调幽灵样式，危险语义靠色不靠形 */
+.btn--reset { color: var(--color-text-3); min-width: 0; padding-inline: var(--space-2); }
+.btn--reset:hover:not(:disabled) { background: var(--color-surface-2); color: var(--color-danger); cursor: pointer; }
+.btn--reset:active:not(:disabled) { transform: translateY(1px); }
+.btn--reset.is-confirm { color: var(--color-on-primary); background: var(--color-danger); border-color: var(--color-danger); }
 
 /* ---------- 7. 结果区 ---------- */
 .result-card { text-align: left; }
@@ -380,7 +457,7 @@ svg { display: block; }
 .tabbar {
   flex: 0 0 auto; position: sticky; bottom: 0; z-index: var(--z-sticky);
   display: grid; grid-template-columns: repeat(4, 1fr);
-  background: var(--color-surface); border-top: var(--border-1);
+  background: var(--color-surface); 
   padding-bottom: max(var(--safe-bottom), env(safe-area-inset-bottom));
 }
 .tab {

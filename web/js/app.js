@@ -140,6 +140,9 @@
     });
     currentTab = id;
     $('#scroll-area').scrollTop = scrollPos[id] || 0;
+    // 页面刚显示，重新分发一次 insets，滚动区高度按新内容校正
+    if (root.AndroidBridge && root.AndroidBridge.applyInsets) { try { root.AndroidBridge.applyInsets(); } catch (e) { /* 原生侧可选 */ } }
+    else root.dispatchEvent(new Event('insetsapplied'));
     S.patchSettings({ lastTab: id });
     if (id === 'me' && V) { V.renderMetrics(); V.renderChart(); V.renderHistory(); }
     U.announce('已切到' + ({ generate: '生成', decide: '决策', list: '清单', me: '我的' })[id]);

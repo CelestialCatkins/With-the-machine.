@@ -210,16 +210,17 @@
   function padMarkup(compact, seq) {
     const group = 'pad-mode-' + seq;
     const radios = MODES.map(function (m) {
-      return '<label class="radio-card"><input type="radio" name="' + group + '" value="' + m.id + '"><span>' + m.name + '</span></label>';
+      return '<button type="button" class="segmented__item" role="radio" data-mode="' + m.id + '" aria-checked="false">' +
+        icon(m.icon, 16) + '<span>' + m.name + '</span></button>';
     }).join('');
     return '<div class="stack">' +
-      (compact ? '' : '<div class="radio-group" role="radiogroup" aria-label="参与方式">' + radios + '</div>') +
+      (compact ? '' : '<div class="segmented segmented--pad" role="radiogroup" aria-label="参与方式">' + radios + '</div>') +
       '<p class="pad__intro" data-pad-hint></p>' +
       '<div class="pad__stage" data-pad-stage></div>' +
       '<div class="pad__meter"><i data-pad-meter></i></div>' +
       '<div class="pad__stats"><span>人类参与 <strong data-pad-events>0</strong> 次</span><span>估计 <strong data-pad-bits>0</strong> bit</span><span>系统熵 256 位</span></div>' +
       '<p class="pad__note">操作已混进 256 位熵池；出结果后归零，下一次要重新来。估计值只表示参与程度，不是密码学熵的证明。</p>' +
-      '<button type="button" class="btn btn--ghost" data-pad-reset>' + icon('rotate', 16) + ' 重置本次参与</button>' +
+      '<button type="button" class="btn btn--ghost btn--reset" data-pad-reset>' + icon('rotate', 16) + ' 重置本次参与</button>' +
       '</div>';
   }
 
@@ -239,7 +240,11 @@
         try { ring.setPointerCapture(e.pointerId); } catch (err) { /* 捕获失败不影响计时 */ }
       }
       if (t0) return;
-      t0 = performance.now(); ring.classList.add('is-holding'); tick();
+      if (ring.classList.contains('is-ready') && fill.style.background) { t0 = performance.now(); ring.classList.add('is-holding'); return; }
+      t0 = performance.now(); ring.classList.add('is-holding');
+      const rp = document.createElement('span'); rp.className = 'ring__ripple'; ring.insertBefore(rp, ring.firstChild);
+      setTimeout(function () { rp.remove(); }, 700);
+      tick();
     };
     const end = function (e) {
       if (!t0) return;
@@ -250,6 +255,8 @@
       const x = e && e.clientX != null ? Math.round(e.clientX) : 0, y = e && e.clientY != null ? Math.round(e.clientY) : 0;
       E.absorb('hold', { ms: ms, x: x, y: y });
       U.haptic(18); U.sound('tap');
+      const st = stage.closest ? stage.closest('[data-pad-stage]') : null;
+      if (st) { st.classList.remove('is-flash'); void st.offsetWidth; st.classList.add('is-flash'); }
       U.toast('记下了 ' + ms + ' 毫秒'); done();
     };
     ring.addEventListener('pointerdown', start);
@@ -358,14 +365,24 @@
     const seq = ++padSeq;
     container.innerHTML = padMarkup(compact, seq);
     const hint = $('[data-pad-hint]', container), stage = $('[data-pad-stage]', container);
-    const radios = $$('input[type="radio"]', container);
+    const radios = $$('.segmented__item', container);
     if (!compact) {
-      radios.forEach(function (r) {
-        r.checked = r.value === state.mode;
-        r.addEventListener('change', function () {
-          state.mode = r.value; E.absorbChoice(state.mode); renderStage(); refreshOne();
+      const selectMode = function (btn) {
+        radios.forEach(function (b) { b.setAttribute('aria-checked', String(b === btn)); });
+        state.mode = btn.dataset.mode; E.absorbChoice(state.mode); renderStage(); refreshOne();
+      };
+      radios.forEach(function (btn) {
+        btn.addEventListener('click', function () { selectMode(btn); });
+        btn.addEventListener('keydown', function (e) {
+          const i = radios.indexOf(btn); let j = -1;
+          if (e.key === 'ArrowRight' || e.key === 'ArrowDown') j = (i + 1) % radios.length;
+          else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') j = (i - 1 + radios.length) % radios.length;
+          else return;
+          e.preventDefault(); radios[j].focus(); selectMode(radios[j]);
         });
       });
+      const initial = radios.find(function (b) { return b.dataset.mode === state.mode; }) || radios[0];
+      initial.setAttribute('aria-checked', 'true');
     } else {
       hint.textContent = '用默认方式「' + MODES.find(function (m) { return m.id === state.mode; }).name + '」参与即可。';
     }
@@ -381,13 +398,33 @@
     }
     function refreshOne() {
       const s = E.summary();
-      $('[data-pad-events]', container).textContent = s.events;
-      $('[data-pad-bits]', container).textContent = s.bits;
-      $('[data-pad-meter]', container).style.transform = 'scaleX(' + s.level + ')';
+      const setNum = function (sel, v) {
+        const el = $(sel, container); if (!el) return;
+        if (el.textContent === String(v)) return;
+        el.textContent = v; el.classList.remove('is-bump'); void el.offsetWidth; el.classList.add('is-bump');
+      };
+      setNum('[data-pad-events]', s.events);
+      setNum('[data-pad-bits]', s.bits);
+      const meter = $('[data-pad-meter]', container);
+      if (meter) {
+        meter.style.transform = 'scaleX(' + s.level + ')';
+        meter.classList.toggle('is-live', s.events > 0);
+      }
     }
     renderStage();
-    $('[data-pad-reset]', container).addEventListener('click', function () {
-      E.resetParticipation(); U.toast('本次参与已清空');
+    const resetBtn = $('[data-pad-reset]', container);
+    let confirmTimer = 0;
+    const clearConfirm = function () { resetBtn.classList.remove('is-confirm'); resetBtn.textContent = '重置本次参与'; };
+    resetBtn.addEventListener('click', function () {
+      if (!resetBtn.classList.contains('is-confirm')) {
+        resetBtn.classList.add('is-confirm');
+        resetBtn.textContent = '再点一次确认清空';
+        clearTimeout(confirmTimer);
+        confirmTimer = setTimeout(clearConfirm, 4000);
+        return;
+      }
+      clearTimeout(confirmTimer); clearConfirm();
+      E.resetParticipation(); U.toast('本次参与已清空'); refreshOne();
     });
     const entry = { container: container, state: state, refresh: refreshOne, destroy: function () {
       if (state._cleanup) { state._cleanup(); state._cleanup = null; }

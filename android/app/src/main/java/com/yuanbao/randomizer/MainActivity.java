@@ -190,7 +190,7 @@ public class MainActivity extends Activity {
                 "d.style.setProperty('--ime-bottom','" + cssPx(ime) + "');" +
                 "d.setAttribute('data-ime-open','" + (ime > 0 ? "true" : "false") + "');" +
                 "})()";
-        web.evaluateJavascript(js, null);
+        web.evaluateJavascript(js + ";document.dispatchEvent(new Event('insetsapplied'))", null);
     }
 
     private static String cssPx(float dp) {
