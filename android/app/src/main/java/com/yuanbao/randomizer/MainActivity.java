@@ -116,8 +116,10 @@ public class MainActivity extends Activity {
     /* ---------------- 系统栏：跟 Web 的浅/深主题走同一套表面色 ---------------- */
 
     private String resolveInitialTheme() {
-        int mask = getResources().getConfiguration().uiMode & Configuration.UI_MODE_NIGHT_MASK;
-        return mask == Configuration.UI_MODE_NIGHT_YES ? "dark" : "light";
+        // 首启固定浅色：与 Web 层 DEFAULT_SETTINGS.theme='light' 对齐，
+        // 避免第一帧跟随系统深色、随后被 Web 设置改回浅色造成的闪白/闪黑。
+        // 用户在设置里切到深色或「跟随系统」后，由 onThemeChanged 实时覆盖。
+        return "light";
     }
 
     private void applySystemBars(String t, String surfaceHex) {

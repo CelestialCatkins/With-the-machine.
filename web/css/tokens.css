@@ -1,30 +1,33 @@
 /* ============================================================
    随机器 · 专业版  /  tokens.css
    视觉基因卡（开工先写，勿改顺序）
-     风格：冷静工具
-     底色：亮色主用 + 支持暗色   背景 #F7F8FA / 表面 #FFFFFF
-     主色：#0E7C86，只给 CTA、选中态、关键数据；面积 ≤10%
-     字体：标题/正文同族 Inter, SF Pro Text, PingFang SC, Noto Sans SC；字阶 6 档，单页用 4 档
-     形状：圆角 6 / 12 / 20 + 胶囊，阴影 2 档只给浮层，密度 标准
+     风格：极简留白 —— 去卡片化。容器不画边框、不铺底色、不投阴影，
+           层级只由「留白 + 字重 + 字号」建立；线只在浮层与底部导航出现。
+     底色：亮色主用（首启固定浅色）+ 完整暗色   背景/表面同为 #FFFFFF
+     主色：#0D757E，只给 CTA、选中态、关键数据；面积 ≤5%
+     字体：标题/正文同族 Inter, SF Pro Text, PingFang SC, Noto Sans SC；
+           字阶 6 档，单页用 4 档（12 / 14 / 16 / 40，指标页第四档为 32）
+     形状：圆角 4 / 10 / 16 + 胶囊；阴影 2 档只给浮层；密度 舒展
      动效：克制 120–200ms（展开 200–260ms / 转场 250–300ms），不错开入场
    纪律：primitive → semantic → component；页面只读 semantic 与 component 两层。
         暗色只覆盖 semantic 层，不做反色。禁止在页面写散落 hex / 魔法数。
+        控件边界是可达性硬指标（≥3:1），去卡片化不适用于控件本身。
    ============================================================ */
 
 :root {
   /* ---------- primitive · 中性阶（色温统一：冷灰，不混暖灰） ---------- */
   --gray-0: #FFFFFF;
-  --gray-50: #F7F8FA;
-  --gray-100: #F1F3F5;
-  --gray-200: #E3E6EA;
-  --gray-300: #CDD2D8;
-  --gray-500: #6A7178;
-  --gray-700: #5B6169;
-  --gray-900: #17181A;
+  --gray-25: #F4F5F7;
+  --gray-50: #ECEEF1;
+  --gray-100: #EDEFF2;
+  --gray-300: #C9CED5;
+  --gray-500: #656C75;
+  --gray-700: #565C64;
+  --gray-900: #15161A;
 
   /* primitive · 强调色板 A 墨青（默认） */
-  --teal-50: #E3F1F2;  --teal-500: #0E7C86;
-  --teal-600: #0B666F; --teal-700: #08535A;
+  --teal-50: #E4F1F2;  --teal-500: #0D757E;
+  --teal-600: #0A626B; --teal-700: #084F57;
   /* primitive · 强调色板 B 赭石 */
   --ochre-50: #F6EAE2; --ochre-500: #8F4826;
   --ochre-600: #75391F; --ochre-700: #5C2C18;
@@ -32,53 +35,58 @@
   --pine-50: #E6F0EA;  --pine-500: #2E6A4F;
   --pine-600: #24543F; --pine-700: #1B402F;
   /* primitive · 4 语义色（不参与品牌） */
-  --green-600: #12805C; --amber-700: #B45309;
-  --red-600: #D92D20;   --blue-700: #1D4ED8;
+  --green-600: #11784F; --amber-700: #A84D08;
+  --red-600: #CE2A1E;   --blue-700: #1D4ED8;
 
-  /* ---------- semantic · 颜色 ---------- */
-  --color-bg: var(--gray-50);
+  /* ---------- semantic · 颜色 ----------
+     极简留白：页面底与「表面」同色，卡片因此自然消失，
+     surface-2 / 3 只用于控件槽、骨架、结果 chip 这类必须有形的元素。 */
+  --color-bg: var(--gray-0);
   --color-surface: var(--gray-0);
-  --color-surface-2: var(--gray-100);
-  --color-surface-3: var(--gray-200);   /* 仅用于分段控件悬停槽 */
-  --color-border: var(--gray-200);            /* 装饰性 1px 分隔，不承载表意 */
-  --color-border-strong: var(--gray-300);     /* 装饰性分组线 */
-  --color-border-control: #8A9099;            /* 控件边界：3.22:1（白）/ 3.03:1（底） */
-  --color-text: var(--gray-900);              /* 17.77:1 */
-  --color-text-2: var(--gray-700);            /* 6.25:1 */
-  --color-text-3: var(--gray-500);            /* 4.95:1 / 4.65:1 */
-  --color-primary: var(--teal-500);
+  --color-surface-2: var(--gray-25);
+  --color-surface-3: var(--gray-50);
+  --color-hairline: var(--gray-100);          /* 仅底部导航与浮层，装饰性 */
+  --color-border: var(--gray-100);            /* 兼容旧引用，装饰性，不承载表意 */
+  --color-border-strong: var(--gray-300);     /* 装饰性分组线，极少使用 */
+  --color-border-control: #82888F;            /* 控件边界：3.58:1（白）/ 3.28（槽）/ 3.08（悬停槽） */
+  --color-text: var(--gray-900);              /* 18.08:1 */
+  --color-text-2: var(--gray-700);            /* 6.75:1 */
+  --color-text-3: var(--gray-500);            /* 5.31:1 / 4.87 / 4.57 */
+  --color-primary: var(--teal-500);           /* 5.44:1 */
   --color-primary-hover: var(--teal-600);
   --color-primary-pressed: var(--teal-700);
   --color-primary-soft: var(--teal-50);
-  --color-on-primary: #FFFFFF;                /* 4.95:1 */
-  --color-success: var(--green-600);          /* 4.92:1 */
-  --color-warning: var(--amber-700);          /* 5.02:1 */
-  --color-danger: var(--red-600);             /* 4.83:1 */
+  --color-on-primary: #FFFFFF;                /* 5.44:1 */
+  --color-success: var(--green-600);          /* 5.49:1 */
+  --color-warning: var(--amber-700);          /* 5.63:1 */
+  --color-danger: var(--red-600);             /* 5.28:1 */
   --color-info: var(--blue-700);              /* 6.70:1 */
-  --color-focus: var(--color-primary);        /* 2px 环，4.95:1 */
+  --color-focus: var(--color-primary);        /* 2px 环 */
   --color-scrim: rgb(16 24 40 / 38%);         /* 浮层遮罩 */
 
-  /* ---------- semantic · 字阶（6 档定义，单页只用 12/14/16/32 四档） ---------- */
+  /* ---------- semantic · 字阶（6 档定义，单页只用 4 档） ---------- */
   --font-sans: "Inter", "SF Pro Text", -apple-system, "PingFang SC", "Noto Sans SC", "WenQuanYi Micro Hei", sans-serif;
   --font-num: "SF Mono", "Roboto Mono", ui-monospace, monospace; /* 只给数字 */
-  --text-xs: .75rem;    --lh-xs: 1.4;
-  --text-sm: .875rem;   --lh-sm: 1.5;
-  --text-base: 1rem;    --lh-base: 1.65;
+  --text-xs: .75rem;    --lh-xs: 1.45;
+  --text-sm: .875rem;   --lh-sm: 1.55;
+  --text-base: 1rem;    --lh-base: 1.7;
   --text-lg: 1.25rem;   --lh-lg: 1.35;
-  --text-xl: 1.5rem;    --lh-xl: 1.3;
-  --text-2xl: 2rem;     --lh-2xl: 1.2;
+  --text-xl: 2rem;      --lh-xl: 1.2;    /* 指标大字 32 */
+  --text-2xl: 2.5rem;   --lh-2xl: 1.15;  /* 结果大字 40 */
   --weight-normal: 400; --weight-medium: 500; --weight-strong: 650;
+  --tracking-tight: -.02em;   /* 只给 ≥32px 的大字，收紧字距 */
 
-  /* ---------- semantic · 间距（8 基数，组间 ≥ 组内 3 倍） ---------- */
+  /* ---------- semantic · 间距（8 基数；留白建立层级，组间 ≥ 组内 2.5 倍） ---------- */
   --space-1: 4px;  --space-2: 8px;  --space-3: 12px; --space-4: 16px;
-  --space-6: 24px; --space-8: 32px; --space-12: 48px; --space-16: 64px;
-  --space-gutter: 16px;
-  --space-group: 24px;   /* 组间 */
-  --space-item: 8px;     /* 组内 */
+  --space-5: 20px; --space-6: 24px; --space-8: 32px; --space-10: 40px;
+  --space-12: 48px; --space-16: 64px;
+  --space-gutter: 20px;
+  --space-group: 32px;   /* 组间：替代卡片边框的主要分隔手段 */
+  --space-item: 12px;    /* 组内 */
 
   /* ---------- semantic · 形状 ---------- */
-  --radius-sm: 6px; --radius-md: 12px; --radius-lg: 20px; --radius-full: 999px;
-  --border-1: 1px solid var(--color-border);
+  --radius-sm: 4px; --radius-md: 10px; --radius-lg: 16px; --radius-full: 999px;
+  --border-1: 1px solid var(--color-hairline);
   --border-control: 1px solid var(--color-border-control);
   --shadow-1: 0 1px 2px rgb(16 24 40 / 6%), 0 1px 3px rgb(16 24 40 / 4%);
   --shadow-2: 0 4px 8px -2px rgb(16 24 40 / 8%), 0 12px 24px -4px rgb(16 24 40 / 10%);
@@ -119,12 +127,13 @@
   --btn-primary-bg-pressed: var(--color-primary-pressed);
   --btn-secondary-bg: var(--color-surface);
   --btn-min-w: 132px;
-  --card-bg: var(--color-surface);
-  --card-radius: var(--radius-lg);
-  --card-pad: var(--space-2);
-  --control-radius: var(--radius-md);        /* 内 = 外 − padding：20 − 8 = 12 */
+  /* 去卡片化：容器透明、无边框、无内边距，间距交给 .section / .stack */
+  --card-bg: transparent;
+  --card-radius: 0px;
+  --card-pad: 0px;
+  --control-radius: var(--radius-md);
   --sheet-radius: var(--radius-lg);
-  --track-off: var(--color-surface-2);
+  --track-off: var(--color-surface-3);
   --skeleton-bg: var(--color-surface-2);
 }
 
@@ -138,26 +147,28 @@
   --color-primary-pressed: var(--pine-700); --color-primary-soft: var(--pine-50);
 }
 
-/* 暗色：只覆盖语义层，逐层提亮，不做反色 */
+/* 暗色：只覆盖语义层，逐层提亮，不做反色。
+   去卡片化在暗色同样成立：底与表面同色，靠明度差的槽位区分控件。 */
 [data-theme="dark"] {
-  --color-bg: #121212;
-  --color-surface: #1A1B1E;
-  --color-surface-2: #24262A;
-  --color-surface-3: #2E3035;
-  --color-border: #2E3238;            /* 装饰性 */
-  --color-border-strong: #3B4048;     /* 装饰性 */
-  --color-border-control: #6A7178;    /* 3.48:1（表面）/ 3.79:1（底） */
-  --color-text: #E6E8EB;              /* 14.03:1 */
-  --color-text-2: #A1A7AE;            /* 7.10:1 */
-  --color-text-3: #8A9099;            /* 5.35:1 */
+  --color-bg: #0F1012;
+  --color-surface: #0F1012;
+  --color-surface-2: #191B1F;
+  --color-surface-3: #23262B;
+  --color-hairline: #23262B;
+  --color-border: #23262B;            /* 装饰性 */
+  --color-border-strong: #33383F;     /* 装饰性 */
+  --color-border-control: #6E757D;    /* 4.08:1（底）/ 3.70（槽） */
+  --color-text: #E9EBEE;              /* 15.94:1 */
+  --color-text-2: #A9B0B8;            /* 8.69:1 */
+  --color-text-3: #8E959D;            /* 6.29:1 */
   --color-on-primary: #06211F;
-  --color-success: #3FB950;           /* 6.78:1 */
-  --color-warning: #D29922;           /* 6.82:1 */
-  --color-danger: #F85149;            /* 5.14:1 */
-  --color-info: #58A6FF;              /* 6.82:1 */
+  --color-success: #3FB950;           /* 7.49:1 */
+  --color-warning: #D29922;           /* 7.54:1 */
+  --color-danger: #F85149;            /* 5.68:1 */
+  --color-info: #58A6FF;              /* 7.54:1 */
   --shadow-1: 0 1px 2px rgb(0 0 0 / 40%);
   --shadow-2: 0 4px 8px -2px rgb(0 0 0 / 45%), 0 12px 24px -4px rgb(0 0 0 / 50%);
-  --track-off: #2E3238;
+  --track-off: #23262B;
 }
 [data-theme="dark"][data-accent="teal"] {
   --color-primary: #4DD0C4; --color-primary-hover: #6FE0D5;

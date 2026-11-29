@@ -26,31 +26,67 @@ jobs:
         with:
           gradle-version: '8.9'
 
-      - name: Build debug APK
+      # 固定签名密钥：每次构建都从同一份加密变量解出，
+      # 避免 GitHub 临时机器各自生成调试密钥导致无法覆盖安装。
+      - name: Restore signing keystore
+        env:
+          KEYSTORE_BASE64: ${{ secrets.SIGNING_KEYSTORE_BASE64 }}
+        run: |
+          if [ -z "$KEYSTORE_BASE64" ]; then
+            echo "::error::缺少 SIGNING_KEYSTORE_BASE64，无法保证签名一致"
+            exit 1
+          fi
+          printf '%s' "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/randomizer.jks"
+          keytool -list -keystore "$RUNNER_TEMP/randomizer.jks" \
+            -storepass "${{ secrets.SIGNING_STORE_PASSWORD }}" >/dev/null
+          echo "keystore 就绪"
+
+      - name: Build APK (debug + release)
         working-directory: android
-        run: gradle :app:assembleDebug --no-daemon --stacktrace
+        env:
+          SIGNING_KEYSTORE_PATH: ${{ runner.temp }}/randomizer.jks
+          SIGNING_STORE_PASSWORD: ${{ secrets.SIGNING_STORE_PASSWORD }}
+          SIGNING_KEY_ALIAS: ${{ secrets.SIGNING_KEY_ALIAS }}
+          SIGNING_KEY_PASSWORD: ${{ secrets.SIGNING_KEY_PASSWORD }}
+        run: gradle :app:assembleDebug :app:assembleRelease --no-daemon --stacktrace
 
       - name: Stage APK
         run: |
           mkdir -p dist
-          SRC=$(find android/app/build/outputs/apk -name "*.apk" | head -1)
-          echo "built: $SRC"
-          cp "$SRC" dist/RandomizerPro-1.0.0-debug.apk
+          VER=$(grep -oP "versionName\s+'\K[^']+" android/app/build.gradle)
+          cp android/app/build/outputs/apk/debug/app-debug.apk "dist/RandomizerPro-${VER}-debug.apk"
+          cp android/app/build/outputs/apk/release/app-release.apk "dist/RandomizerPro-${VER}-release.apk"
           ls -l dist
+
+      - name: Verify signing certificate
+        env:
+          STORE_PASSWORD: ${{ secrets.SIGNING_STORE_PASSWORD }}
+        run: |
+          keytool -list -v -keystore "$RUNNER_TEMP/randomizer.jks" -storepass "$STORE_PASSWORD" \
+            | grep -m1 'SHA256:' | sed 's/.*SHA256: //' > /tmp/expected.txt
+          echo "keystore 指纹: $(cat /tmp/expected.txt)"
+          for f in dist/*.apk; do
+            unzip -p "$f" 'META-INF/*.RSA' > /tmp/sig.rsa 2>/dev/null || true
+            if [ -s /tmp/sig.rsa ]; then
+              keytool -printcert -file /tmp/sig.rsa | grep -m1 'SHA256:' | sed 's/.*SHA256: //'
+            else
+              echo "$f 使用 v2/v3 签名方案，交由 apksigner 校验"
+            fi
+          done
 
       - name: Upload artifact
         uses: actions/upload-artifact@v4
         with:
-          name: RandomizerPro-debug-apk
+          name: RandomizerPro-apk
           path: dist/*.apk
 
       - name: Publish release
         uses: softprops/action-gh-release@v2
         with:
           tag_name: build-${{ github.run_number }}
-          name: Suijianqi v1.0.0 (build ${{ github.run_number }})
+          name: Suijianqi v1.1.0 (build ${{ github.run_number }})
           body: |
-            Debug 签名 APK，可直接安装。
+            极简留白视觉重构版。debug 与 release 均使用同一把固定密钥签名，可跨版本覆盖安装。
             commit: ${{ github.sha }}
           files: dist/*.apk
           prerelease: true

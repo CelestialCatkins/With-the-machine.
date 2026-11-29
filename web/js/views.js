@@ -794,7 +794,7 @@
     }
     box.innerHTML = recs.slice(0, 60).map(function (r) {
       const d = U.fmtDate(r.ts);
-      return '<label class="check-row" style="border-bottom:1px solid var(--color-border)">' +
+      return '<label class="check-row">' +
         '<input type="checkbox" data-hist-check value="' + esc(r.id) + '"' + (selectedIds.has(r.id) ? ' checked' : '') + '>' +
         '<span class="check-row__text" style="flex:1;min-width:0">' +
         '<span class="list-row__title" style="display:block">' + esc((r.result.values||[]).slice(0,3).join('、') || r.result.display) + '</span>' +
