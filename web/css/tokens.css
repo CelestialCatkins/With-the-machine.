@@ -1,0 +1,174 @@
+/* ============================================================
+   随机器 · 专业版  /  tokens.css
+   视觉基因卡（开工先写，勿改顺序）
+     风格：冷静工具
+     底色：亮色主用 + 支持暗色   背景 #F7F8FA / 表面 #FFFFFF
+     主色：#0E7C86，只给 CTA、选中态、关键数据；面积 ≤10%
+     字体：标题/正文同族 Inter, SF Pro Text, PingFang SC, Noto Sans SC；字阶 6 档，单页用 4 档
+     形状：圆角 6 / 12 / 20 + 胶囊，阴影 2 档只给浮层，密度 标准
+     动效：克制 120–200ms（展开 200–260ms / 转场 250–300ms），不错开入场
+   纪律：primitive → semantic → component；页面只读 semantic 与 component 两层。
+        暗色只覆盖 semantic 层，不做反色。禁止在页面写散落 hex / 魔法数。
+   ============================================================ */
+
+:root {
+  /* ---------- primitive · 中性阶（色温统一：冷灰，不混暖灰） ---------- */
+  --gray-0: #FFFFFF;
+  --gray-50: #F7F8FA;
+  --gray-100: #F1F3F5;
+  --gray-200: #E3E6EA;
+  --gray-300: #CDD2D8;
+  --gray-500: #6A7178;
+  --gray-700: #5B6169;
+  --gray-900: #17181A;
+
+  /* primitive · 强调色板 A 墨青（默认） */
+  --teal-50: #E3F1F2;  --teal-500: #0E7C86;
+  --teal-600: #0B666F; --teal-700: #08535A;
+  /* primitive · 强调色板 B 赭石 */
+  --ochre-50: #F6EAE2; --ochre-500: #8F4826;
+  --ochre-600: #75391F; --ochre-700: #5C2C18;
+  /* primitive · 强调色板 C 松绿 */
+  --pine-50: #E6F0EA;  --pine-500: #2E6A4F;
+  --pine-600: #24543F; --pine-700: #1B402F;
+  /* primitive · 4 语义色（不参与品牌） */
+  --green-600: #12805C; --amber-700: #B45309;
+  --red-600: #D92D20;   --blue-700: #1D4ED8;
+
+  /* ---------- semantic · 颜色 ---------- */
+  --color-bg: var(--gray-50);
+  --color-surface: var(--gray-0);
+  --color-surface-2: var(--gray-100);
+  --color-border: var(--gray-200);            /* 装饰性 1px 分隔，不承载表意 */
+  --color-border-strong: var(--gray-300);     /* 装饰性分组线 */
+  --color-border-control: #8A9099;            /* 控件边界：3.22:1（白）/ 3.03:1（底） */
+  --color-text: var(--gray-900);              /* 17.77:1 */
+  --color-text-2: var(--gray-700);            /* 6.25:1 */
+  --color-text-3: var(--gray-500);            /* 4.95:1 / 4.65:1 */
+  --color-primary: var(--teal-500);
+  --color-primary-hover: var(--teal-600);
+  --color-primary-pressed: var(--teal-700);
+  --color-primary-soft: var(--teal-50);
+  --color-on-primary: #FFFFFF;                /* 4.95:1 */
+  --color-success: var(--green-600);          /* 4.92:1 */
+  --color-warning: var(--amber-700);          /* 5.02:1 */
+  --color-danger: var(--red-600);             /* 4.83:1 */
+  --color-info: var(--blue-700);              /* 6.70:1 */
+  --color-focus: var(--color-primary);        /* 2px 环，4.95:1 */
+  --color-scrim: rgb(16 24 40 / 38%);         /* 浮层遮罩 */
+
+  /* ---------- semantic · 字阶（6 档定义，单页只用 12/14/16/32 四档） ---------- */
+  --font-sans: "Inter", "SF Pro Text", -apple-system, "PingFang SC", "Noto Sans SC", "WenQuanYi Micro Hei", sans-serif;
+  --font-num: "SF Mono", "Roboto Mono", ui-monospace, monospace; /* 只给数字 */
+  --text-xs: .75rem;    --lh-xs: 1.4;
+  --text-sm: .875rem;   --lh-sm: 1.5;
+  --text-base: 1rem;    --lh-base: 1.65;
+  --text-lg: 1.25rem;   --lh-lg: 1.35;
+  --text-xl: 1.5rem;    --lh-xl: 1.3;
+  --text-2xl: 2rem;     --lh-2xl: 1.2;
+  --weight-normal: 400; --weight-medium: 500; --weight-strong: 650;
+
+  /* ---------- semantic · 间距（8 基数，组间 ≥ 组内 3 倍） ---------- */
+  --space-1: 4px;  --space-2: 8px;  --space-3: 12px; --space-4: 16px;
+  --space-6: 24px; --space-8: 32px; --space-12: 48px; --space-16: 64px;
+  --space-gutter: 16px;
+  --space-group: 24px;   /* 组间 */
+  --space-item: 8px;     /* 组内 */
+
+  /* ---------- semantic · 形状 ---------- */
+  --radius-sm: 6px; --radius-md: 12px; --radius-lg: 20px; --radius-full: 999px;
+  --border-1: 1px solid var(--color-border);
+  --border-control: 1px solid var(--color-border-control);
+  --shadow-1: 0 1px 2px rgb(16 24 40 / 6%), 0 1px 3px rgb(16 24 40 / 4%);
+  --shadow-2: 0 4px 8px -2px rgb(16 24 40 / 8%), 0 12px 24px -4px rgb(16 24 40 / 10%);
+
+  /* ---------- semantic · 动效 ---------- */
+  --ease-standard: cubic-bezier(.2, 0, 0, 1);
+  --dur-press: 120ms;
+  --dur-fast: 150ms;
+  --dur-base: 200ms;
+  --dur-expand: 240ms;
+  --dur-slow: 280ms;
+
+  /* ---------- semantic · 层级 ---------- */
+  --z-sticky: 10; --z-dropdown: 100; --z-overlay: 200;
+  --z-modal: 300; --z-toast: 400;
+
+  /* ---------- semantic · 尺寸基线（移动 Web） ---------- */
+  --topbar-h: 56px;
+  --tabbar-h: 56px;
+  --touch: 44px;
+  --tap-gap: 8px;
+  --content-max: 680px;
+  --icon-16: 16px; --icon-20: 20px; --icon-24: 24px;
+  --focus-ring: 2px;
+  --focus-offset: 2px;
+
+  /* ---------- semantic · 平台运行时注入（Android 15+ 边到边） ----------
+     默认 0 让纯浏览器预览与 file:// 保持原样；真机上由原生
+     OnApplyWindowInsetsListener 以 inline style 覆盖，优先级高于这里。
+     规范裁决「平台硬指标 > 本文件」，这些值属于平台硬指标。
+     单位已是 CSS px（原生侧除过 density），不要再换算。 */
+  --safe-top: 0px; --safe-right: 0px; --safe-bottom: 0px; --safe-left: 0px;
+  --ime-bottom: 0px;
+
+  /* ---------- component · 组件只读 semantic ---------- */
+  --btn-primary-bg: var(--color-primary);
+  --btn-primary-bg-hover: var(--color-primary-hover);
+  --btn-primary-bg-pressed: var(--color-primary-pressed);
+  --btn-secondary-bg: var(--color-surface);
+  --btn-min-w: 132px;
+  --card-bg: var(--color-surface);
+  --card-radius: var(--radius-lg);
+  --card-pad: var(--space-2);
+  --control-radius: var(--radius-md);        /* 内 = 外 − padding：20 − 8 = 12 */
+  --sheet-radius: var(--radius-lg);
+  --track-off: var(--color-surface-2);
+  --skeleton-bg: var(--color-surface-2);
+}
+
+/* 强调色板切换：单页永远只激活 1 个强调色，仍走同一套 semantic 命名 */
+[data-accent="ochre"] {
+  --color-primary: var(--ochre-500); --color-primary-hover: var(--ochre-600);
+  --color-primary-pressed: var(--ochre-700); --color-primary-soft: var(--ochre-50);
+}
+[data-accent="pine"] {
+  --color-primary: var(--pine-500); --color-primary-hover: var(--pine-600);
+  --color-primary-pressed: var(--pine-700); --color-primary-soft: var(--pine-50);
+}
+
+/* 暗色：只覆盖语义层，逐层提亮，不做反色 */
+[data-theme="dark"] {
+  --color-bg: #121212;
+  --color-surface: #1A1B1E;
+  --color-surface-2: #24262A;
+  --color-border: #2E3238;            /* 装饰性 */
+  --color-border-strong: #3B4048;     /* 装饰性 */
+  --color-border-control: #6A7178;    /* 3.48:1（表面）/ 3.79:1（底） */
+  --color-text: #E6E8EB;              /* 14.03:1 */
+  --color-text-2: #A1A7AE;            /* 7.10:1 */
+  --color-text-3: #8A9099;            /* 5.35:1 */
+  --color-on-primary: #06211F;
+  --color-success: #3FB950;           /* 6.78:1 */
+  --color-warning: #D29922;           /* 6.82:1 */
+  --color-danger: #F85149;            /* 5.14:1 */
+  --color-info: #58A6FF;              /* 6.82:1 */
+  --shadow-1: 0 1px 2px rgb(0 0 0 / 40%);
+  --shadow-2: 0 4px 8px -2px rgb(0 0 0 / 45%), 0 12px 24px -4px rgb(0 0 0 / 50%);
+  --track-off: #2E3238;
+}
+[data-theme="dark"][data-accent="teal"] {
+  --color-primary: #4DD0C4; --color-primary-hover: #6FE0D5;
+  --color-primary-pressed: #8AEADF; --color-primary-soft: #163330;
+  --color-on-primary: #06211F;
+}
+[data-theme="dark"][data-accent="ochre"] {
+  --color-primary: #E3A17C; --color-primary-hover: #EFB694;
+  --color-primary-pressed: #F7CDB2; --color-primary-soft: #332013;
+  --color-on-primary: #2A1408;
+}
+[data-theme="dark"][data-accent="pine"] {
+  --color-primary: #79CBA0; --color-primary-hover: #96DDB6;
+  --color-primary-pressed: #B2E9CA; --color-primary-soft: #142A1F;
+  --color-on-primary: #0A2116;
+}

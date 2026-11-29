@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- 原生层只负责窗口底色与系统栏图标；界面本体全部由 Web 令牌控制。
+         targetSdk 35 起强制边到边，状态栏透明、内容由 WebView 画到栏后，
+         insets 由 MainActivity 的 OnApplyWindowInsetsListener 实时注入 CSS。
+         刻意不写 android:windowOptOutEdgeToEdgeEnforcement：
+         那是过渡标志，对 targetSdk 35+ 的新应用已不可用。 -->
+    <style name="AppTheme" parent="android:style/Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">@color/surface_light</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
+        <item name="android:windowLightStatusBar">true</item>
+    </style>
+</resources>

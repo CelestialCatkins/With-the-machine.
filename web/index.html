@@ -1,0 +1,311 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="light" data-accent="teal" data-reduced-motion="false" data-ime-open="false">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<meta name="description" content="随机器专业版：由你的操作与决定共同注入熵的随机数与决策工具。全部在本机运行。">
+<link rel="icon" href="data:,">
+<title>随机器 · 专业版</title>
+<link rel="stylesheet" href="css/tokens.css">
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+<a class="skip-link" href="#scroll-area">跳到内容</a>
+
+<!-- 单一图标库：内嵌 SVG sprite，线宽 1.75，currentColor，三档尺寸，无 emoji -->
+<svg aria-hidden="true" style="position:absolute;width:0;height:0;overflow:hidden" xmlns="http://www.w3.org/2000/svg">
+  <symbol id="i-hash" viewBox="0 0 24 24"><path d="M4 9h16M4 15h16M10 3 8 21M16 3l-2 18"/></symbol>
+  <symbol id="i-shuffle" viewBox="0 0 24 24"><path d="M16 3h5v5M4 20 21 3M21 16v5h-5M15 15l6 6M4 4l5 5"/></symbol>
+  <symbol id="i-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.2 9a3 3 0 0 1 5.8 1c0 2-3 2.6-3 3.6M12 17h.01"/></symbol>
+  <symbol id="i-list" viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></symbol>
+  <symbol id="i-chart" viewBox="0 0 24 24"><path d="M3 3v18h18M7 15l4-4 3 3 5-6"/></symbol>
+  <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></symbol>
+  <symbol id="i-moon" viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1 1 11.2 3 7 7 0 0 0 21 12.8z"/></symbol>
+  <symbol id="i-copy" viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></symbol>
+  <symbol id="i-trash" viewBox="0 0 24 24"><path d="M3 6h18M8 6V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
+  <symbol id="i-down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+  <symbol id="i-up" viewBox="0 0 24 24"><path d="m18 15-6-6-6 6"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></symbol>
+  <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M3 12a9 9 0 0 1 15-6.7L21 8M21 3v5h-5M21 12a9 9 0 0 1-15 6.7L3 16M3 21v-5h5"/></symbol>
+  <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3v12m-4-4 4 4 4-4M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></symbol>
+  <symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 21V9m-4 4 4-4 4 4M4 7V5a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v2"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></symbol>
+  <symbol id="i-settings" viewBox="0 0 24 24"><path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/></symbol>
+  <symbol id="i-activity" viewBox="0 0 24 24"><path d="M3 12h4l3 8 4-16 3 8h4"/></symbol>
+  <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></symbol>
+  <symbol id="i-alert" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 17h.01"/></symbol>
+  <symbol id="i-dice" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M8 8h.01M16 8h.01M12 12h.01M8 16h.01M16 16h.01"/></symbol>
+  <symbol id="i-coin" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v10M9 9.5c0-1 1.2-1.5 3-1.5s3 .5 3 1.5-1.2 1.5-3 1.5-3 .5-3 1.5 1.2 1.5 3 1.5 3-.5 3-1.5"/></symbol>
+  <symbol id="i-palette" viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 0 18h1.5a2 2 0 0 0 0-4H12a2 2 0 0 1 0-4h6a3 3 0 0 0 3-3A7 7 0 0 0 12 3z"/><path d="M7.5 10h.01M9.5 7h.01M14 7h.01M17 10h.01"/></symbol>
+  <symbol id="i-calendar" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></symbol>
+  <symbol id="i-key" viewBox="0 0 24 24"><circle cx="8" cy="15" r="4"/><path d="m11 12 9-9 2 2-2 2 1 1-3 3-1-1-2 2"/></symbol>
+  <symbol id="i-grip" viewBox="0 0 24 24"><path d="M9 5h.01M15 5h.01M9 12h.01M15 12h.01M9 19h.01M15 19h.01"/></symbol>
+  <symbol id="i-rotate" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8M3 3v5h5"/></symbol>
+  <symbol id="i-lock" viewBox="0 0 24 24"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></symbol>
+  <symbol id="i-layers" viewBox="0 0 24 24"><path d="m12 3 9 5-9 5-9-5 9-5zM3 13l9 5 9-5M3 17l9 5 9-5"/></symbol>
+  <symbol id="i-users" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3"/><path d="M3 20a6 6 0 0 1 12 0M16 6a3 3 0 0 1 0 6M17 14a6 6 0 0 1 4 6"/></symbol>
+  <symbol id="i-type" viewBox="0 0 24 24"><path d="M4 6V4h16v2M12 4v16M9 20h6"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+  <symbol id="i-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></symbol>
+  <symbol id="i-waves" viewBox="0 0 24 24"><path d="M2 8c2-2 4-2 6 0s4 2 6 0 4-2 6 0M2 14c2-2 4-2 6 0s4 2 6 0 4-2 6 0"/></symbol>
+  <symbol id="i-pen" viewBox="0 0 24 24"><path d="m4 20 4-1 11-11-3-3L5 16l-1 4zM14 6l3 3"/></symbol>
+  <symbol id="i-timer" viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2M9 2h6M12 2v3"/></symbol>
+  <symbol id="i-gauge" viewBox="0 0 24 24"><path d="M4 18a9 9 0 1 1 16 0M12 14l4-4"/><circle cx="12" cy="14" r="1.5"/></symbol>
+  <symbol id="i-grid" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></symbol>
+  <symbol id="i-percent" viewBox="0 0 24 24"><path d="M19 5 5 19"/><circle cx="7.5" cy="7.5" r="2.5"/><circle cx="16.5" cy="16.5" r="2.5"/></symbol>
+  <symbol id="i-file" viewBox="0 0 24 24"><path d="M6 3h8l5 5v13a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1zM14 3v5h5M8 13h8M8 17h6"/></symbol>
+  <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></symbol>
+  <symbol id="i-edit" viewBox="0 0 24 24"><path d="m4 20 4-1 11-11-3-3L5 16l-1 4zM14 6l3 3"/></symbol>
+  <symbol id="i-save" viewBox="0 0 24 24"><path d="M5 3h12l3 3v15H5zM8 3v6h8V3M8 21v-7h8v7"/></symbol>
+  <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6l-8-3zM9 12l2 2 4-4"/></symbol>
+</svg>
+
+<div class="app-shell">
+
+  <!-- 顶部栏 56px -->
+  <header class="topbar">
+    <div class="brand"><span class="brand__name">随机器</span><span class="brand__tag">专业版</span></div>
+    <div class="topbar__spacer"></div>
+    <button class="btn--icon" id="btn-entropy-info" type="button" aria-label="查看熵池说明" title="熵池说明"><svg class="icon icon--20"><use href="#i-gauge"/></svg></button>
+    <button class="btn--icon" id="btn-theme" type="button" aria-label="切换浅色与深色主题" title="切换主题"><svg class="icon icon--20" id="theme-icon"><use href="#i-moon"/></svg></button>
+  </header>
+
+  <div class="entropy-strip" role="img" aria-label="本次人类参与熵水位" id="entropy-strip">
+    <div class="entropy-strip__fill" id="entropy-strip-fill"></div>
+  </div>
+
+  <div class="banner" id="offline-banner" hidden role="status">
+    <svg class="icon icon--16"><use href="#i-info"/></svg>
+    <span>当前离线。数据仍在本机，恢复连接后自动刷新统计。</span>
+  </div>
+
+  <!-- 唯一滚动容器；各 tab 保留自己的滚动位置 -->
+  <main class="scroll-area" id="scroll-area" tabindex="-1">
+
+    <!-- ================= 生成 ================= -->
+    <section class="page" id="page-generate" role="tabpanel" aria-labelledby="tab-generate">
+      <div class="section">
+        <div class="section__head">
+          <h2 class="section__title">先动手，再出数</h2>
+          <button class="btn--icon" data-action="entropy-help" type="button" aria-label="参与方式说明"><svg class="icon icon--20"><use href="#i-help"/></svg></button>
+        </div>
+        <div class="card entropy-pad" id="pad-generate"></div>
+      </div>
+
+      <div class="section">
+        <div class="section__head">
+          <h2 class="section__title">这次要什么</h2>
+          <button class="btn btn--ghost" data-action="open-tools" type="button">更多工具 <svg class="icon icon--16"><use href="#i-down"/></svg></button>
+        </div>
+        <div class="card card--pad4 stack">
+          <div class="field-pair">
+            <label class="field"><span class="field__label">最小值</span><input class="input" id="gen-min" type="number" inputmode="decimal" value="1" autocomplete="off"></label>
+            <label class="field"><span class="field__label">最大值</span><input class="input" id="gen-max" type="number" inputmode="decimal" value="100" autocomplete="off"></label>
+          </div>
+          <div class="field-pair">
+            <label class="field"><span class="field__label">步进</span><input class="input" id="gen-step" type="number" inputmode="decimal" value="1" min="0.000001" autocomplete="off"></label>
+            <label class="field"><span class="field__label">小数位</span><input class="input" id="gen-decimals" type="number" inputmode="numeric" value="0" min="0" max="8" autocomplete="off"></label>
+          </div>
+          <div class="field-pair">
+            <label class="field"><span class="field__label">一次生成几个</span><input class="input" id="gen-count" type="number" inputmode="numeric" value="1" min="1" max="100" autocomplete="off"></label>
+            <label class="field"><span class="field__label">分布</span>
+              <select class="select" id="gen-dist">
+                <option value="uniform">均匀</option>
+                <option value="normal">正态</option>
+                <option value="exponential">指数</option>
+                <option value="bernoulli">伯努利</option>
+                <option value="weighted">按权重</option>
+              </select>
+            </label>
+          </div>
+          <div id="gen-dist-extra"></div>
+          <label class="field"><span class="field__label">排除这些值</span><input class="input" id="gen-exclude" type="text" inputmode="text" placeholder="例如 7, 13, 42" autocomplete="off"><span class="field__hint">用逗号或空格分开，命中会被跳过。</span></label>
+          <label class="switch-row"><span class="switch-row__text"><span class="switch-row__title">允许重复</span><span class="switch-row__hint">关掉后一次抽取不重复，拨动即生效。</span></span><input type="checkbox" role="switch" id="gen-repeat" checked><span class="switch"><span class="switch__knob"></span></span></label>
+          <div id="gen-error" role="alert"></div>
+        </div>
+      </div>
+
+      <div class="section">
+        <button class="btn btn--primary btn--block" id="gen-run" type="button" disabled><span class="btn__label">生成 1 个数</span><span class="btn__spinner" aria-hidden="true"></span></button>
+        <p class="pad__note" id="gen-disabled-reason">先在上面完成一次操作，结果才会生成。</p>
+      </div>
+
+      <div class="section" id="gen-result-slot" aria-live="polite"></div>
+
+      <div class="section">
+        <div class="section__head"><h2 class="section__title">最近</h2><button class="btn btn--ghost" data-action="go-me" type="button">全部记录 <svg class="icon icon--16"><use href="#i-down"/></svg></button></div>
+        <div class="card" id="gen-recent"></div>
+      </div>
+    </section>
+
+    <!-- ================= 决策 ================= -->
+    <section class="page" id="page-decide" role="tabpanel" aria-labelledby="tab-decide" hidden>
+      <div class="section">
+        <div class="section__head"><h2 class="section__title">你在纠结什么</h2></div>
+        <div class="card card--pad4 stack">
+          <label class="field"><span class="field__label">把问题写下来（选填）</span><input class="input" id="yn-question" type="text" inputmode="text" placeholder="例如：今晚要不要去跑步" autocomplete="off"><span class="field__hint">会写进记录，方便回头看当时的判断。</span></label>
+        </div>
+      </div>
+
+      <div class="section">
+        <div class="section__head"><h2 class="section__title">先拍一下</h2></div>
+        <div class="card entropy-pad" id="pad-decide"></div>
+      </div>
+
+      <div class="section">
+        <div class="section__head"><h2 class="section__title">怎么定</h2></div>
+        <div class="card card--pad4 stack">
+          <label class="field"><span class="field__label">「是」的倾向：<span id="yn-weight-label" class="num">50%</span></span><input class="slider" id="yn-weight" type="range" min="0" max="100" step="5" value="50"><span class="field__hint">只改倾向，不改公平性；权重会写进本次审计。</span></label>
+          <label class="switch-row"><span class="switch-row__text"><span class="switch-row__title">留一个「再想想」</span><span class="switch-row__hint">第三个出口，占 10%，拨动即生效。</span></span><input type="checkbox" role="switch" id="yn-maybe"><span class="switch"><span class="switch__knob"></span></span></label>
+          <div id="yn-error" role="alert"></div>
+        </div>
+      </div>
+
+      <div class="section">
+        <button class="btn btn--primary btn--block" id="yn-run" type="button" disabled><span class="btn__label">替我定一次</span><span class="btn__spinner" aria-hidden="true"></span></button>
+        <p class="pad__note" id="yn-disabled-reason">先在上面拍一下，决定才会生成。</p>
+      </div>
+
+      <div class="section" id="yn-result-slot" aria-live="polite"></div>
+
+      <div class="section">
+        <div class="section__head"><h2 class="section__title">最近的决定</h2></div>
+        <div class="card" id="yn-recent"></div>
+      </div>
+    </section>
+
+    <!-- ================= 清单 ================= -->
+    <section class="page" id="page-list" role="tabpanel" aria-labelledby="tab-list" hidden>
+      <div class="section">
+        <div class="section__head"><h2 class="section__title">当前清单</h2><button class="btn btn--ghost" data-action="open-templates" type="button">用模板 <svg class="icon icon--16"><use href="#i-down"/></svg></button></div>
+        <div class="card card--pad4 stack">
+          <button class="btn btn--secondary btn--block" id="btn-pick-list" type="button"><svg class="icon icon--20"><use href="#i-list"/></svg><span class="btn__label" id="current-list-name">午餐吃啥</span><svg class="icon icon--16"><use href="#i-down"/></svg></button>
+          <div class="row">
+            <button class="btn btn--secondary" data-action="import-list" type="button"><svg class="icon icon--16"><use href="#i-upload"/></svg> 导入</button>
+            <button class="btn btn--secondary" data-action="export-list" type="button"><svg class="icon icon--16"><use href="#i-download"/></svg> 导出</button>
+            <button class="btn btn--secondary" data-action="new-list" type="button"><svg class="icon icon--16"><use href="#i-plus"/></svg> 新建</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="section">
+        <div class="section__head"><h2 class="section__title">项目</h2><span class="section__hint" id="list-count">0 项</span></div>
+        <div class="card card--pad4 stack">
+          <label class="field"><span class="field__label">一行一项，粘进来</span><textarea class="textarea" id="list-bulk" placeholder="火锅&#10;回家吃&#10;楼下那家面"></textarea></label>
+          <button class="btn btn--secondary btn--block" id="btn-add-items" type="button"><svg class="icon icon--16"><use href="#i-plus"/></svg> 解析并添加</button>
+          <div id="list-items"></div>
+          <div id="list-error" role="alert"></div>
+        </div>
+      </div>
+
+      <div class="section">
+        <div class="section__head"><h2 class="section__title">怎么抽</h2></div>
+        <div class="card card--pad4 stack">
+          <div class="segmented" id="list-mode" role="radiogroup" aria-label="抽取方式">
+            <button class="segmented__item" type="button" role="radio" aria-checked="true" data-mode="draw">抽几项</button>
+            <button class="segmented__item" type="button" role="radio" aria-checked="false" data-mode="group">分成几组</button>
+            <button class="segmented__item" type="button" role="radio" aria-checked="false" data-mode="order">打乱顺序</button>
+          </div>
+          <div class="field-pair" id="list-config">
+            <label class="field"><span class="field__label">抽几项</span><input class="input" id="list-draw-n" type="number" inputmode="numeric" value="1" min="1" max="99" autocomplete="off"></label>
+            <label class="field"><span class="field__label">分几组</span><input class="input" id="list-group-n" type="number" inputmode="numeric" value="2" min="2" max="20" autocomplete="off" disabled></label>
+          </div>
+          <label class="switch-row"><span class="switch-row__text"><span class="switch-row__title">抽过的不放回</span><span class="switch-row__hint">开关拨动即生效，可随时重置这一轮。</span></span><input type="checkbox" role="switch" id="list-no-replace"><span class="switch"><span class="switch__knob"></span></span></label>
+          <button class="btn btn--ghost" id="btn-reset-pool" type="button"><svg class="icon icon--16"><use href="#i-rotate"/></svg> 重置这一轮</button>
+        </div>
+      </div>
+
+      <div class="section">
+        <div class="section__head"><h2 class="section__title">动手混一下</h2></div>
+        <div class="card entropy-pad" id="pad-list"></div>
+      </div>
+
+      <div class="section">
+        <button class="btn btn--primary btn--block" id="list-run" type="button" disabled><span class="btn__label">抽 1 项</span><span class="btn__spinner" aria-hidden="true"></span></button>
+        <p class="pad__note" id="list-disabled-reason">先动手混一下，才能抽。</p>
+      </div>
+
+      <div class="section" id="list-result-slot" aria-live="polite"></div>
+    </section>
+
+    <!-- ================= 我的 ================= -->
+    <section class="page" id="page-me" role="tabpanel" aria-labelledby="tab-me" hidden>
+      <div class="section">
+        <div class="section__head"><h2 class="section__title">这一阵子</h2></div>
+        <div class="metric-grid" id="metrics"></div>
+      </div>
+
+      <div class="section">
+        <div class="section__head"><h2 class="section__title">结果分布</h2><span class="section__hint">看长期是否均匀</span></div>
+        <div class="card card--pad4">
+          <canvas class="chart" id="histogram" role="img" aria-label="最近一等距区间的次数直方图"></canvas>
+          <p class="chart__legend" id="chart-legend">还没有足够的数据。</p>
+          <button class="btn btn--secondary btn--block" id="btn-chi" type="button" style="margin-top:var(--space-3)"><span class="btn__label">跑 10,000 次均匀性检验</span><span class="btn__spinner" aria-hidden="true"></span></button>
+          <p class="micro" id="chi-result" style="margin-top:var(--space-2)">用当前引擎模拟，和你的历史记录分开算，不会写进记录。</p>
+        </div>
+      </div>
+
+      <div class="section">
+        <div class="section__head"><h2 class="section__title">审计记录</h2><button class="btn btn--ghost" data-action="export-history" type="button">导出 <svg class="icon icon--16"><use href="#i-download"/></svg></button></div>
+        <div class="card card--pad4 stack">
+          <label class="field"><span class="sr-only">搜索记录</span><input class="input" id="history-search" type="search" inputmode="search" placeholder="搜结果、模式、问题或种子指纹" autocomplete="off"></label>
+          <div id="history-list"></div>
+          <div class="row">
+            <button class="btn btn--secondary" id="btn-replay" type="button"><svg class="icon icon--16"><use href="#i-rotate"/></svg> 复现选中</button>
+            <button class="btn btn--secondary" id="btn-delete-selected" type="button"><svg class="icon icon--16"><use href="#i-trash"/></svg> 删除选中</button>
+          </div>
+          <p class="micro" id="replay-note">复现会用记录里的种子重放，结果应当一模一样。</p>
+        </div>
+      </div>
+
+      <div class="section">
+        <div class="section__head"><h2 class="section__title">设置</h2></div>
+        <div class="card card--pad4 stack" id="settings-block"></div>
+      </div>
+
+      <div class="section">
+        <div class="section__head"><h2 class="section__title">关于</h2></div>
+        <div class="card card--pad4 stack">
+          <p class="muted">随机器专业版 1.0.0。无账号、无网络请求、无第三方库；所有记录留在这台设备上。</p>
+          <button class="btn btn--ghost" data-action="about-algo" type="button">算法与参与原理 <svg class="icon icon--16"><use href="#i-shield"/></svg></button>
+          <button class="btn btn--danger btn--block" data-action="clear-all" type="button"><svg class="icon icon--16"><use href="#i-trash"/></svg> 清除全部本机数据</button>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- 底部导航 56px + 安全区，4 项 -->
+  <nav class="tabbar" role="tablist" aria-label="主导航">
+    <button class="tab" id="tab-generate" type="button" role="tab" aria-current="page" aria-controls="page-generate"><svg class="icon"><use href="#i-hash"/></svg><span>生成</span></button>
+    <button class="tab" id="tab-decide" type="button" role="tab" aria-controls="page-decide"><svg class="icon"><use href="#i-help"/></svg><span>决策</span></button>
+    <button class="tab" id="tab-list" type="button" role="tab" aria-controls="page-list"><svg class="icon"><use href="#i-list"/></svg><span>清单</span></button>
+    <button class="tab" id="tab-me" type="button" role="tab" aria-controls="page-me"><svg class="icon"><use href="#i-chart"/></svg><span>我的</span></button>
+  </nav>
+</div>
+
+<!-- 浮层 -->
+<div class="backdrop" id="scrim" hidden></div>
+<div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-title" hidden>
+  <div class="sheet__grip" aria-hidden="true"></div>
+  <div class="sheet__head"><h2 class="sheet__title" id="sheet-title">标题</h2><button class="btn--icon sheet__close" id="sheet-close" type="button" aria-label="关闭"><svg class="icon icon--20"><use href="#i-x"/></svg></button></div>
+  <div id="sheet-body"></div>
+</div>
+
+<div class="toast-wrap"><div class="toast" id="toast" role="status"></div></div>
+<div class="sr-only" id="live" aria-live="polite" aria-atomic="true"></div>
+
+<!-- 普通 script 顺序加载：file:// 与 Android WebView asset 均可直接运行，无需模块或网络 -->
+<script src="js/prng.js"></script>
+<script src="js/entropy.js"></script>
+<script src="js/store.js"></script>
+<script src="js/stats.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/views.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>

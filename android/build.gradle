@@ -1,0 +1,5 @@
+// 随机器专业版 · 根构建脚本
+// 与 Gradle Wrapper 8.9 / JDK 17 配套；只声明插件版本，不在此处做业务配置。
+plugins {
+    id 'com.android.application' version '8.7.3' apply false
+}

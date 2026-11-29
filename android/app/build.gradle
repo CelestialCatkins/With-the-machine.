@@ -1,0 +1,45 @@
+plugins {
+    id 'com.android.application'
+}
+
+android {
+    namespace 'com.yuanbao.randomizer'
+    compileSdk 35
+
+    defaultConfig {
+        applicationId 'com.yuanbao.randomizer'
+        minSdk 26
+        targetSdk 35
+        versionCode 1
+        versionName '1.0.0'
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+
+    sourceSets {
+        main {
+            // 单一真源：web/ 就是 WebView 的 assets，改前端无需复制副本。
+            // index.html → /assets/index.html，css/、js/ 路径保持不变。
+            assets.srcDirs = ['../../web']
+        }
+    }
+}
+
+dependencies {
+    // 把本地 assets 映射成 https 虚拟域，让 localStorage / Clipboard /
+    // crypto.getRandomValues 在离线状态下正常工作。
+    implementation 'androidx.webkit:webkit:1.12.1'
+    // Android 15+ 边到边：WindowCompat / ViewCompat / WindowInsetsCompat。
+    // 显式声明，避免依赖 webkit 的传递版本。
+    implementation 'androidx.core:core:1.15.0'
+}
